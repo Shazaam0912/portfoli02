@@ -1,29 +1,30 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
+import { Cursor } from "./components/ui/cursor";
+import GradualBlur from "./components/GradualBlur";
+import Work from "./pages/Work";
 import NotFound from "./pages/NotFound";
-import { Cursor } from "@/components/ui/cursor";
+import { Navigation } from "./components/layout/Navigation";
 
-const queryClient = new QueryClient();
+export default function App() {
+  const location = useLocation();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
+  return (
+    <>
       <Cursor />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
-
-export default App;
+      <GradualBlur />
+      <div
+        className="h-screen w-full overflow-y-auto overflow-x-hidden"
+      >
+        <Navigation />
+        <AnimatePresence mode="wait">
+          <Routes location={location} key={location.pathname}>
+            <Route index element={<Work />} />
+            <Route path="/work" element={<Work />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AnimatePresence>
+      </div>
+    </>
+  );
+}
